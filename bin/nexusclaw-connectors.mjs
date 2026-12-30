@@ -4,14 +4,14 @@
  *
  * Commands:
  *   list                                    List all 8 non-invasive SoR overlay adapters
- *   demo --all [--db <path>] [--json]       Run all 8 adapters (green-lane, HITL, RBAC) + verify ledger
+ *   demo --all [--db <path>] [--json | --format markdown]       Run all 8 adapters (green-lane, HITL, RBAC) + verify ledger
  *   simulate --adapter <id> [--scenario green|exception|rbac] [--db <path>] [--json]
  *   verify-ledger [--db <path>] [--json]    Verify SHA-256 rollback ledger chain integrity
  */
 
 import fs from 'node:fs';
 import { ADAPTER_LIST } from '../adapters/index.mjs';
-import { HotlConnectorPipeline } from '../src/hotl-pipeline.mjs';
+import { DECISION_TYPES, HotlConnectorPipeline } from '../src/hotl-pipeline.mjs';
 
 function parseArgs(argv) {
   const positionals = [];
@@ -41,7 +41,7 @@ function printHelp() {
 
 Usage:
   nexusclaw-connectors list [--json]
-  nexusclaw-connectors demo --all [--db <sqlite-path>] [--json]
+  nexusclaw-connectors demo --all [--db <sqlite-path>] [--json | --format markdown]
   nexusclaw-connectors simulate --adapter <name> [--scenario green|exception|rbac] [--db <sqlite-path>] [--json]
   nexusclaw-connectors verify-ledger [--db <sqlite-path>] [--json]
 
@@ -86,8 +86,8 @@ function handleList(flags) {
 }
 
 function handleDemo(flags) {
-  if (!flags.all) {
-    console.error('Usage: nexusclaw-connectors demo --all [--db <sqlite-path>] [--json]');
+  if (!flags.all || (flags.format && (flags.format !== 'markdown' || flags.json))) {
+    console.error('Usage: nexusclaw-connectors demo --all [--db <sqlite-path>] [--json | --format markdown]');
     return 1;
   }
 
@@ -129,6 +129,19 @@ function handleDemo(flags) {
           2
         )
       );
+      return summary.ok ? 0 : 1;
+    }
+
+    if (flags.format === 'markdown') {
+      console.log('| Adapter | Green lane | HITL exceptions | RBAC blocked |');
+      console.log('| --- | ---: | ---: | ---: |');
+      for (const [id, events] of Object.entries(Object.groupBy(runs, (run) => run.adapterId))) {
+        const count = (decision) => events.filter((event) => event.decision === decision).length;
+        console.log(
+          `| ${id} | ${count(DECISION_TYPES.GREEN_LANE)} | ${count(DECISION_TYPES.HITL_EXCEPTION)} | ${count(DECISION_TYPES.RBAC_BLOCKED)} |`
+        );
+      }
+      console.log(`\nLedger verified: ${summary.ok} · Entries: ${summary.count} · Root SHA-256: \`${summary.rootHash}\``);
       return summary.ok ? 0 : 1;
     }
 

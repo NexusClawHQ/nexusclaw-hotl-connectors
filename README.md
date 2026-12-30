@@ -50,6 +50,9 @@ node bin/nexusclaw-connectors.mjs list
 # 2. Run all 8 adapters across green-lane, HITL exception, and cross-region RBAC scenarios
 node bin/nexusclaw-connectors.mjs demo --all
 
+# For reviews: summarize this run by adapter, followed by the full ledger root
+node bin/nexusclaw-connectors.mjs demo --all --format markdown
+
 # 3. Simulate a single adapter (scenarios: green | exception | rbac)
 node bin/nexusclaw-connectors.mjs simulate --adapter feishu-overlay --scenario green --json
 node bin/nexusclaw-connectors.mjs simulate --adapter aliyun-dw-overlay --scenario rbac --json
@@ -57,7 +60,7 @@ node bin/nexusclaw-connectors.mjs simulate --adapter aliyun-dw-overlay --scenari
 # 4. Verify SHA-256 rollback ledger integrity (in-memory self-check or persisted SQLite file)
 node bin/nexusclaw-connectors.mjs verify-ledger
 
-# 5. Execute the full verification suite (demo + 36 deterministic node:test assertions)
+# 5. Execute the full verification suite (demo + 37 deterministic node:test assertions)
 npm run all
 ```
 
@@ -99,7 +102,7 @@ nexusclaw-hotl-connectors/
 ├── bin/
 │   └── nexusclaw-connectors.mjs    # Executable CLI (list, demo, simulate, verify-ledger)
 ├── test/
-│   └── connectors.test.mjs         # 36 zero-dep unit, tamper-detection, RBAC, rollback & CLI tests
+│   └── connectors.test.mjs         # 37 zero-dep unit, tamper-detection, RBAC, rollback & CLI tests
 └── issues/
     └── connectors-good-first-issues-10.json
 ```

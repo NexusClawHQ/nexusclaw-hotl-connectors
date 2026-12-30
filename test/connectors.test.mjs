@@ -550,6 +550,28 @@ test('T29: CLI `demo --all --json` executes all 17 sample events and passes SHA-
   assert.equal(parsed.summary.byDecision[DECISION_TYPES.RBAC_BLOCKED], 1);
 });
 
+test('T29b: demo --all --format markdown summarizes the current run and reports the ledger root', () => {
+  const tmpDb = path.join(os.tmpdir(), `nexusclaw-cli-markdown-${process.pid}-${Date.now()}.sqlite`);
+  const cli = (...args) => execFileSync(process.execPath, [CLI_PATH, ...args], { encoding: 'utf8' });
+  try {
+    const first = JSON.parse(cli('demo', '--all', '--db', tmpDb, '--json'));
+    const out = cli('demo', '--all', '--db', tmpDb, '--format', 'markdown');
+    const ledger = JSON.parse(cli('verify-ledger', '--db', tmpDb, '--json'));
+    const rows = out.split('\n').filter((line) => line.startsWith('|'));
+    assert.equal(rows[0], '| Adapter | Green lane | HITL exceptions | RBAC blocked |');
+    assert.equal(rows.length, ADAPTER_LIST.length + 2);
+    for (const { ADAPTER_META: meta } of ADAPTER_LIST) {
+      const blocked = meta.sampleEvents.rbacCrossRegionProbe ? 1 : 0;
+      assert.ok(rows.includes(`| ${meta.id} | 1 | 1 | ${blocked} |`));
+    }
+    assert.equal(ledger.count, first.totalEventsProcessed, 'replaying the samples must not add entries');
+    assert.equal(ledger.rootHash, first.summary.rootHash);
+    assert.ok(out.trimEnd().endsWith(`Root SHA-256: \`${ledger.rootHash}\``));
+  } finally {
+    cleanupSqliteFiles(tmpDb);
+  }
+});
+
 test('T30: CLI `simulate --adapter feishu-overlay --scenario green --json` succeeds cleanly', () => {
   const out = execFileSync(
     process.execPath,
