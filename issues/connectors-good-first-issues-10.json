@@ -1,0 +1,170 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedDate": "2026-12-30",
+  "organization": "NexusClawHQ",
+  "repository": "NexusClawHQ/nexusclaw-hotl-connectors",
+  "license": "Apache-2.0",
+  "totalIssues": 10,
+  "issues": [
+    {
+      "id": "GFI-CONN-01",
+      "repository": "NexusClawHQ/nexusclaw-hotl-connectors",
+      "repoSlug": "nexusclaw-hotl-connectors",
+      "title": "[Security] Add zero-dep HMAC-SHA256 webhook signature verifier for Feishu and Slack adapters",
+      "labels": ["good first issue", "enhancement", "connectors", "help wanted"],
+      "difficulty": "beginner",
+      "estimatedEffort": "2-3 hours",
+      "area": "webhook-verification",
+      "acceptanceCriteria": [
+        "Implement timing-safe HMAC-SHA256 signature verification using node:crypto timingSafeEqual.",
+        "Support optional signature validation headers in adapters/feishu-overlay.mjs and adapters/slack-overlay.mjs without breaking existing mock event payloads.",
+        "Add unit tests covering valid signature, tampered body, and stale timestamp rejection."
+      ],
+      "body": "## Context\nProduction non-invasive webhook overlays verify vendor signatures before mapping events into NexusClaw Business Objects (`OBJ-xx`).\n\n## Proposed Change\n1. Add a reusable `verifyHmacSignature()` helper in `src/hotl-pipeline.mjs` using `node:crypto` only.\n2. Wire optional signature checking into `feishu-overlay.mjs` and `slack-overlay.mjs`.\n3. Add 3 deterministic tests in `test/connectors.test.mjs`.\n\n## Verification\n```bash\nnpm run all\n```"
+    },
+    {
+      "id": "GFI-CONN-02",
+      "repository": "NexusClawHQ/nexusclaw-hotl-connectors",
+      "repoSlug": "nexusclaw-hotl-connectors",
+      "title": "[CLI] Add --format markdown executive summary table output to demo --all",
+      "labels": ["good first issue", "cli", "documentation"],
+      "difficulty": "beginner",
+      "estimatedEffort": "2 hours",
+      "area": "cli-ergonomics",
+      "acceptanceCriteria": [
+        "Accept --format markdown on `bin/nexusclaw-connectors.mjs demo --all`.",
+        "Emit a valid GitHub-Flavored Markdown table containing Adapter, Source System, Mapped Objects, Decision, Rollback Token, and SoR Schema Mutated.",
+        "Add a CLI test verifying Markdown table headers and row count."
+      ],
+      "body": "## Context\nSolution architects frequently paste overlay simulation runs into architecture review documents.\n\n## Proposed Change\n1. Extend `handleDemo()` in `bin/nexusclaw-connectors.mjs` to support `--format markdown`.\n2. Include ledger root SHA-256 summary below the table.\n3. Keep zero external dependencies.\n\n## Verification\n```bash\nnode bin/nexusclaw-connectors.mjs demo --all --format markdown\nnpm test\n```"
+    },
+    {
+      "id": "GFI-CONN-03",
+      "repository": "NexusClawHQ/nexusclaw-hotl-connectors",
+      "repoSlug": "nexusclaw-hotl-connectors",
+      "title": "[Adapter] Add adapters/wecom-overlay.mjs for WeCom customer group and approval events",
+      "labels": ["good first issue", "adapter", "domestic-im", "help wanted"],
+      "difficulty": "intermediate",
+      "estimatedEffort": "3-4 hours",
+      "area": "overlay-adapters",
+      "acceptanceCriteria": [
+        "Implement adapters/wecom-overlay.mjs mapping WeCom external-contact chat and approval webhooks to OBJ-01, OBJ-03, and OBJ-33.",
+        "Enforce mutatesSorSchema: false and provide deterministic green-lane and HITL exception sampleEvents.",
+        "Register the adapter cleanly and add green-lane + HITL escalation unit tests."
+      ],
+      "body": "## Context\nMany domestic retail and home-furnishing enterprises coordinate customer groups inside WeCom alongside Feishu and DingTalk.\n\n## Proposed Change\n1. Create `adapters/wecom-overlay.mjs` following the exact interface of `adapters/feishu-overlay.mjs`.\n2. Map group after-sales threads into `OBJ-01`, `OBJ-03`, and `OBJ-33`.\n3. Ensure Pure-EN comments/strings and zero external dependencies.\n\n## Verification\n```bash\nnpm run all\n```"
+    },
+    {
+      "id": "GFI-CONN-04",
+      "repository": "NexusClawHQ/nexusclaw-hotl-connectors",
+      "repoSlug": "nexusclaw-hotl-connectors",
+      "title": "[Validation] Add strict outbound SoR callback envelope contract validator",
+      "labels": ["good first issue", "quality", "testing"],
+      "difficulty": "beginner",
+      "estimatedEffort": "2-3 hours",
+      "area": "contract-validation",
+      "acceptanceCriteria": [
+        "Verify every outbound action emitted by all 8 adapters explicitly sets mutatesSorSchema === false and includes vendorSystem plus endpoint or actionType.",
+        "Expose validateOutboundEnvelope() in src/hotl-pipeline.mjs.",
+        "Add negative tests confirming malformed adapter outputs fail fast."
+      ],
+      "body": "## Context\nGuaranteed contract checks prevent regressions when contributors add new ERP, CRM, or IM adapters.\n\n## Proposed Change\n1. Add a lightweight zero-dep envelope validator in `src/hotl-pipeline.mjs`.\n2. Run it automatically before persisting outbound actions to `rollback_ledger`.\n3. Cover valid and invalid envelopes in `test/connectors.test.mjs`.\n\n## Verification\n```bash\nnpm test\n```"
+    },
+    {
+      "id": "GFI-CONN-05",
+      "repository": "NexusClawHQ/nexusclaw-hotl-connectors",
+      "repoSlug": "nexusclaw-hotl-connectors",
+      "title": "[Adapter] Add adapters/yonyou-erp-overlay.mjs for Yonyou YonBIP inventory and voucher overlay",
+      "labels": ["good first issue", "adapter", "erp-integration", "help wanted"],
+      "difficulty": "intermediate",
+      "estimatedEffort": "3-4 hours",
+      "area": "overlay-adapters",
+      "acceptanceCriteria": [
+        "Create adapters/yonyou-erp-overlay.mjs mapping YonBIP work-order and margin alerts to OBJ-25, OBJ-26, and OBJ-44.",
+        "Include pre-write rollback token references in the mock YonBIP REST response payload.",
+        "Add green-lane, HITL exception, and cross-region RBAC unit tests."
+      ],
+      "body": "## Context\nMid-to-large manufacturing enterprises frequently run Yonyou YonBIP alongside Kingdee and SAP.\n\n## Proposed Change\n1. Implement `adapters/yonyou-erp-overlay.mjs` modeling non-invasive inventory allocation and margin variance holds.\n2. Follow the exact `mutatesSorSchema: false` invariant and canonical `OBJ-xx` identifiers.\n\n## Verification\n```bash\nnpm run all\n```"
+    },
+    {
+      "id": "GFI-CONN-06",
+      "repository": "NexusClawHQ/nexusclaw-hotl-connectors",
+      "repoSlug": "nexusclaw-hotl-connectors",
+      "title": "[Performance] Add --batch <N> throughput stress mode to CLI simulate command",
+      "labels": ["good first issue", "performance", "cli"],
+      "difficulty": "beginner",
+      "estimatedEffort": "2-3 hours",
+      "area": "benchmarking",
+      "acceptanceCriteria": [
+        "Support `--batch 500` on `bin/nexusclaw-connectors.mjs simulate --adapter <id>` generating unique deterministic eventIds.",
+        "Report events/second, SQLite ledger commit latency (median/P95), and final SHA-256 root hash.",
+        "Add an automated test verifying `--batch 50` completes with intact ledger verification."
+      ],
+      "body": "## Context\nPlatform engineering teams evaluating non-invasive overlay overhead want local throughput numbers for Node.js 24 `node:sqlite` ledger commits.\n\n## Proposed Change\n1. Extend `handleSimulate()` in `bin/nexusclaw-connectors.mjs` with `--batch <N>`.\n2. Print throughput metrics without mutating canonical sample objects.\n\n## Verification\n```bash\nnode bin/nexusclaw-connectors.mjs simulate --adapter dingtalk-overlay --batch 100\nnpm test\n```"
+    },
+    {
+      "id": "GFI-CONN-07",
+      "repository": "NexusClawHQ/nexusclaw-hotl-connectors",
+      "repoSlug": "nexusclaw-hotl-connectors",
+      "title": "[Adapter] Add adapters/hubspot-crm-overlay.mjs for HubSpot Deal and Renewal zero-manual-logging",
+      "labels": ["good first issue", "adapter", "crm-integration", "help wanted"],
+      "difficulty": "intermediate",
+      "estimatedEffort": "3 hours",
+      "area": "overlay-adapters",
+      "acceptanceCriteria": [
+        "Implement adapters/hubspot-crm-overlay.mjs mapping HubSpot Deal/Ticket webhooks to OBJ-17, OBJ-18, and OBJ-22.",
+        "Evaluate green-lane discount and renewal thresholds cleanly and output non-invasive HubSpot v3 CRM patch envelopes.",
+        "Add unit tests for green-lane approval and legal/discount HITL escalation."
+      ],
+      "body": "## Context\nMid-market SaaS and distribution organizations often run HubSpot CRM instead of Salesforce.\n\n## Proposed Change\n1. Create `adapters/hubspot-crm-overlay.mjs` mirroring `adapters/salesforce-crm-overlay.mjs`.\n2. Preserve zero external runtime dependencies and Pure-EN documentation.\n\n## Verification\n```bash\nnpm run all\n```"
+    },
+    {
+      "id": "GFI-CONN-08",
+      "repository": "NexusClawHQ/nexusclaw-hotl-connectors",
+      "repoSlug": "nexusclaw-hotl-connectors",
+      "title": "[Audit] Add export-ledger CLI subcommand outputting NDJSON or CSV audit trails",
+      "labels": ["good first issue", "cli", "audit"],
+      "difficulty": "beginner",
+      "estimatedEffort": "2-3 hours",
+      "area": "audit-export",
+      "acceptanceCriteria": [
+        "Add `export-ledger --db <sqlite-path> [--format ndjson|csv]` to bin/nexusclaw-connectors.mjs.",
+        "Verify ledger integrity before exporting; refuse export with non-zero exit if tampering is detected.",
+        "Add unit tests confirming valid NDJSON parsing and tamper-refusal behavior."
+      ],
+      "body": "## Context\nFinance and internal audit teams often archive signed HOTL rollback ledgers into cold object storage or SIEM pipelines.\n\n## Proposed Change\n1. Implement `handleExportLedger()` in `bin/nexusclaw-connectors.mjs`.\n2. Call `pipeline.verifyLedger()` first and fail fast if the SHA-256 chain is broken.\n\n## Verification\n```bash\nnpm test\n```"
+    },
+    {
+      "id": "GFI-CONN-09",
+      "repository": "NexusClawHQ/nexusclaw-hotl-connectors",
+      "repoSlug": "nexusclaw-hotl-connectors",
+      "title": "[Adapter] Add adapters/snowflake-dw-overlay.mjs with multi-region RBAC isolation",
+      "labels": ["good first issue", "adapter", "bi-to-action", "help wanted"],
+      "difficulty": "intermediate",
+      "estimatedEffort": "3 hours",
+      "area": "overlay-adapters",
+      "acceptanceCriteria": [
+        "Implement adapters/snowflake-dw-overlay.mjs mapping regional commercial anomalies to OBJ-49 and OBJ-53.",
+        "Include greenLane, hitlException, and rbacCrossRegionProbe sampleEvents mirroring aliyun-dw-overlay.mjs.",
+        "Verify cross-region RBAC block emits zero sensitive revenue data."
+      ],
+      "body": "## Context\nGlobal enterprises running Snowflake alongside Salesforce and SAP face the same cold data warehouse bottleneck as Alibaba Cloud DW users.\n\n## Proposed Change\n1. Implement `adapters/snowflake-dw-overlay.mjs` with strict multi-region RBAC enforcement.\n2. Cover all 3 scenarios in `test/connectors.test.mjs`.\n\n## Verification\n```bash\nnpm run all\n```"
+    },
+    {
+      "id": "GFI-CONN-10",
+      "repository": "NexusClawHQ/nexusclaw-hotl-connectors",
+      "repoSlug": "nexusclaw-hotl-connectors",
+      "title": "[DX] Add --dry-run diff preview mode showing beforeSnapshot vs afterSnapshot without committing",
+      "labels": ["good first issue", "enhancement", "cli"],
+      "difficulty": "beginner",
+      "estimatedEffort": "2-3 hours",
+      "area": "developer-experience",
+      "acceptanceCriteria": [
+        "Add dryRun option to HotlConnectorPipeline.processEvent() and `--dry-run` flag to CLI simulate command.",
+        "Return projected decision, mapped Business Objects, and before/after snapshot diff without inserting into rollback_ledger or object_spine.",
+        "Add unit tests confirming ledger row count and object_spine remain unchanged after dry-run."
+      ],
+      "body": "## Context\nBefore lifting a manual approval tier in production, operations teams want to shadow-test HOTL policy thresholds against real SoR webhook payloads without mutating state.\n\n## Proposed Change\n1. Support `{ dryRun: true }` as an optional third argument on `processEvent(adapterId, rawEvent, options)`.\n2. Wire `--dry-run` in `bin/nexusclaw-connectors.mjs simulate`.\n\n## Verification\n```bash\nnode bin/nexusclaw-connectors.mjs simulate --adapter weaver-oa-overlay --dry-run --json\nnpm test\n```"
+    }
+  ]
+}

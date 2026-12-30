@@ -1,0 +1,44 @@
+{
+  "name": "@nexusclaw/hotl-connectors",
+  "version": "1.0.0",
+  "description": "Zero-dependency non-invasive System-of-Action (SoA) overlay connectors and mock System-of-Record webhook pipeline for NexusClaw AI-Native Enterprise Organizational Operating System.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "NexusClaw Architecture & Organizational Systems Engineering Team",
+  "homepage": "https://nexusclawhq.github.io/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NexusClawHQ/nexusclaw-hotl-connectors.git"
+  },
+  "bugs": {
+    "url": "https://github.com/NexusClawHQ/nexusclaw-hotl-connectors/issues"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "nexusclaw-connectors": "./bin/nexusclaw-connectors.mjs"
+  },
+  "exports": {
+    ".": "./src/hotl-pipeline.mjs",
+    "./adapters": "./adapters/index.mjs"
+  },
+  "scripts": {
+    "list": "node bin/nexusclaw-connectors.mjs list",
+    "demo": "node bin/nexusclaw-connectors.mjs demo --all",
+    "test": "node --test test/connectors.test.mjs",
+    "all": "npm run demo && npm test"
+  },
+  "keywords": [
+    "enterprise-connectors",
+    "system-of-action",
+    "hotl",
+    "ai-native-organization",
+    "erp-integration",
+    "crm-integration",
+    "workflow-automation",
+    "feishu",
+    "salesforce",
+    "nexusclaw"
+  ]
+}
